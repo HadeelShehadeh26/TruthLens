@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TruthLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0b1520;
+    font-family: 'DM Sans', sans-serif;
+    color: #e8f4f8;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(#1a2d3f 1px, transparent 1px),
+      linear-gradient(90deg, #1a2d3f 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f2233, #1a3a52);
+    border: 1px solid #2a4a62;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-text { font-family: 'Playfair Display', Georgia, serif; font-size: 26px; color: #e8f4f8; letter-spacing: -0.5px; }
+  .tagline { font-size: 12px; color: #4db8ff; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 2px; }
+
+  .card {
+    background: linear-gradient(135deg, #0f2233, #122840);
+    border: 1px solid #1e3a50;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: #7ab8d4;
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  textarea {
+    width: 100%;
+    background: #0b1b28;
+    border: 1px solid #1e3a50;
+    border-radius: 10px;
+    color: #c8e4f0;
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 16px;
+    resize: vertical;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: #2a6a9a; }
+
+  .input-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sample-btn {
+    background: transparent;
+    border: 1px solid #2a4a62;
+    color: #7ab8d4;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .sample-btn:hover { background: #0f2233; }
+
+  .analyze-btn {
+    background: linear-gradient(135deg, #1a6fa8, #2a8fd4);
+    border: none;
+    color: white;
+    border-radius: 10px;
+    padding: 11px 28px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 20px rgba(26,111,168,0.4);
+    transition: opacity 0.2s;
+  }
+  .analyze-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .error {
+    background: #2a0f0f;
+    border: 1px solid #5a1a1a;
+    color: #ff8080;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+  }
+
+  #results { display: none; flex-direction: column; gap: 16px; }
+
+  .score-card {
+    background: linear-gradient(135deg, #0f2233, #122840);
+    border: 1px solid #1e3a50;
+    border-radius: 18px;
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .score-right { flex: 1; min-width: 200px; }
+
+  .label-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: 20px;
+    padding: 5px 16px;
+    margin-bottom: 14px;
+    letter-spacing: 0.03em;
+  }
+
+  .explanation { font-size: 15px; line-height: 1.8; color: #a8ccde; }
+
+  .section {
+    background: linear-gradient(135deg, #0f2233, #122840);
+    border: 1px solid #1e3a50;
+    border-radius: 16px;
+    padding: 22px 26px;
+  }
+
+  .section-title { font-size: 15px; font-weight: 500; color: #c8e4f0; margin-bottom: 14px; }
+
+  ul.result-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  ul.result-list li {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #a8ccde;
+    padding-left: 20px;
+    position: relative;
+  }
+  ul.result-list li::before {
+    content: '›';
+    position: absolute;
+    left: 6px;
+    color: #4db8ff;
+    font-weight: bold;
+  }
+
+  .issue-item { color: #ffb080 !important; }
+  .issue-item::before { color: #ffb080 !important; }
+
+  .check-item { color: #80d4ff !important; }
+  .check-item::before { color: #80d4ff !important; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid #2a4a62;
+    color: #7ab8d4;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    align-self: flex-start;
+    transition: background 0.2s;
+  }
+  .reset-btn:hover { background: #0f2233; }
+
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 13px;
+    color: #3a6a8a;
+    font-style: italic;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .score-arc { transition: stroke-dashoffset 1.2s ease; }
+
+  .feedback-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .feedback-btn {
+    background: transparent;
+    border: 1px solid #2a4a62;
+    color: #7ab8d4;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .feedback-btn:hover { background: #0f2233; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="#e8f4f8" stroke-width="1.5"/>
+          <circle cx="14" cy="14" r="7" stroke="#4db8ff" stroke-width="1.5"/>
+          <circle cx="14" cy="14" r="2.5" fill="#4db8ff"/>
+          <line x1="14" y1="1" x2="14" y2="7" stroke="#4db8ff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="21" x2="14" y2="27" stroke="#4db8ff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="1" y1="14" x2="7" y2="14" stroke="#4db8ff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="21" y1="14" x2="27" y2="14" stroke="#4db8ff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">TruthLens</div>
+        <div class="tagline">News Credibility Analyzer</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <label for="newsText">Paste your news text below</label>
+    <textarea id="newsText" rows="7" placeholder="Paste any news article, social media post, or claim here..."></textarea>
+    <div class="input-actions">
+      <button class="sample-btn" onclick="loadSample()">Try a sample text</button>
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">🔍 Analyze</button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error" id="errorBox"></div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <!-- Score -->
+    <div class="score-card">
+      <div>
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="#1e2a35" stroke-width="10"/>
+          <circle id="scoreArc" class="score-arc" cx="70" cy="70" r="54"
+            fill="none" stroke="#00d084" stroke-width="10"
+            stroke-dasharray="339.3" stroke-dashoffset="339.3"
+            stroke-linecap="round"
+            transform="rotate(-90 70 70)"/>
+          <text id="scoreNumber" x="70" y="65" text-anchor="middle" fill="#00d084" font-size="32" font-weight="700" font-family="Georgia,serif">0</text>
+          <text x="70" y="82" text-anchor="middle" fill="#7a9bb5" font-size="11" font-family="Georgia,serif">out of 10</text>
+        </svg>
+      </div>
+      <div class="score-right">
+        <div class="label-badge" id="labelBadge">–</div>
+        <p class="explanation" id="explanationText"></p>
+      </div>
+    </div>
+
+    <!-- Claims -->
+    <div class="section">
+      <div class="section-title">🧠 Key Claims Found</div>
+      <ul class="result-list" id="claimsList"></ul>
+    </div>
+
+    <!-- Issues -->
+    <div class="section">
+      <div class="section-title">⚠️ Potential Issues</div>
+      <ul class="result-list" id="issuesList"></ul>
+    </div>
+
+    <!-- Double Check -->
+    <div class="section">
+      <div class="section-title">🔎 What to Double-Check</div>
+      <ul class="result-list" id="checkList"></ul>
+    </div>
+
+    <div class="feedback-buttons">
+      <button class="feedback-btn" onclick="saveFeedback('correct')">👍 Correct</button>
+      <button class="feedback-btn" onclick="saveFeedback('incorrect')">👎 Incorrect</button>
+    </div>
+
+    <button class="reset-btn" onclick="reset()">Analyze another text →</button>
+  </div>
+
+  <footer>TruthLens helps you think critically — not just label news as fake or real.</footer>
+</div>
+
+<script>
+  const SAMPLE = `Recent studies show that regular exercise can improve cognitive function and memory retention. Researchers at major universities have documented these benefits across multiple age groups.`;
+
+  let lastAnalysisResult = null;
+  let lastAnalysisText = null;
+
+  function loadSample() {
+    document.getElementById('newsText').value = SAMPLE;
+  }
+
+  function getScoreColor(score) {
+    if (score >= 8) return '#00d084';
+    if (score >= 6) return '#ffb347';
+    if (score >= 4) return '#ff6b35';
+    return '#ff2d55';
+  }
+
+  function fillList(ulId, items, cssClass) {
+    const ul = document.getElementById(ulId);
+    ul.innerHTML = '';
+    (items || []).forEach(item => {
+      const li = document.createElement('li');
+      if (cssClass) li.classList.add(cssClass);
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+  }
+
+  async function analyze() {
+    const text = document.getElementById('newsText').value.trim();
+    if (!text) {
+      showError('Please enter some text to analyze.');
+      return;
+    }
+
+    const btn = document.getElementById('analyzeBtn');
+    const errorBox = document.getElementById('errorBox');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Analyzing...';
+    errorBox.style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+
+    try {
+      // Call YOUR PRIVATE BACKEND (not Gemini directly!)
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Server error');
+      }
+
+      const result = await response.json();
+      lastAnalysisResult = result;
+      lastAnalysisText = text;
+      showResults(result);
+
+    } catch (err) {
+      console.error("Error:", err);
+      showError(`Analysis failed: ${err.message}`);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Analyze';
+  }
+
+  function showError(message) {
+    const errorBox = document.getElementById('errorBox');
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+  }
+
+  function showResults(result) {
+    const color = getScoreColor(result.score);
+    const circ = 2 * Math.PI * 54;
+    const offset = circ - (result.score / 10) * circ;
+
+    const arc = document.getElementById('scoreArc');
+    arc.setAttribute('stroke', color);
+    arc.setAttribute('stroke-dasharray', circ);
+    arc.setAttribute('stroke-dashoffset', circ);
+    setTimeout(() => arc.setAttribute('stroke-dashoffset', offset), 50);
+
+    const scoreEl = document.getElementById('scoreNumber');
+    scoreEl.textContent = result.score;
+    scoreEl.setAttribute('fill', color);
+
+    const badge = document.getElementById('labelBadge');
+    badge.textContent = result.label;
+    badge.style.color = color;
+    badge.style.borderColor = color + '66';
+    badge.style.background = color + '18';
+
+    document.getElementById('explanationText').textContent = result.explanation;
+
+    fillList('claimsList', result.claims);
+    fillList('issuesList', result.issues, 'issue-item');
+    fillList('checkList', result.doubleCheck, 'check-item');
+
+    document.getElementById('results').style.display = 'flex';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function saveFeedback(type) {
+    if (!lastAnalysisResult) return;
+    console.log(`Feedback (${type}) recorded`);
+    alert(`Thank you! Your feedback helps improve TruthLens.`);
+  }
+
+  function reset() {
+    document.getElementById('newsText').value = '';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
